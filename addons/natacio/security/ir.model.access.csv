@@ -1,2 +1,11 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_natacio_natacio,natacio.natacio,model_natacio_natacio,base.group_user,1,1,1,1
+access_natacio_category,natacio.category,model_natacio_category,base.group_user,1,1,1,1
+access_natacio_club,natacio.club,model_natacio_club,base.group_user,1,1,1,1
+access_natacio_style,natacio.style,model_natacio_style,base.group_user,1,1,1,1
+access_natacio_swimmer,natacio.swimmer,model_natacio_swimmer,base.group_user,1,1,1,1
+access_natacio_best_time,natacio.best.time,model_natacio_best_time,base.group_user,1,1,1,1
+access_natacio_championship,natacio.championship,model_natacio_championship,base.group_user,1,1,1,1
+access_natacio_session,natacio.session,model_natacio_session,base.group_user,1,1,1,1
+access_natacio_event,natacio.event,model_natacio_event,base.group_user,1,1,1,1
+access_natacio_series,natacio.series,model_natacio_series,base.group_user,1,1,1,1
+access_natacio_result,natacio.result,model_natacio_result,base.group_user,1,1,1,1

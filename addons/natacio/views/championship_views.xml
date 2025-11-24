@@ -1,0 +1,54 @@
+<odoo>
+  <data>
+    <record id="view_natacio_championship_tree" model="ir.ui.view">
+      <field name="name">natacio.championship.tree</field>
+      <field name="model">natacio.championship</field>
+      <field name="arch" type="xml">
+        <tree>
+          <field name="name"/>
+          <field name="date_start"/>
+          <field name="date_end"/>
+        </tree>
+      </field>
+    </record>
+
+    <record id="view_natacio_championship_form" model="ir.ui.view">
+      <field name="name">natacio.championship.form</field>
+      <field name="model">natacio.championship</field>
+      <field name="arch" type="xml">
+        <form>
+          <sheet>
+            <group>
+              <field name="name"/>
+              <field name="date_start"/>
+              <field name="date_end"/>
+              <field name="club_ids" widget="many2many_tags"/>
+              <field name="swimmer_ids"/>
+            </group>
+            <notebook>
+              <page string="Sessions">
+                <field name="session_ids"/>
+              </page>
+              <page string="Ranking">
+                <field name="ranking_cache"/>
+              </page>
+            </notebook>
+            <footer>
+              <button name="action_populate_demo" type="object" string="Generar Demo" class="btn-primary"/>
+              <button name="action_generate_series" type="object" string="Generar Sèries"/>
+              <button name="action_calculate_results" type="object" string="Calcular Resultats"/>
+            </footer>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="action_natacio_championship" model="ir.actions.act_window">
+      <field name="name">Campionats</field>
+      <field name="res_model">natacio.championship</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_natacio_championship" parent="menu_natacio_championship_root" action="action_natacio_championship"/>
+  </data>
+</odoo>

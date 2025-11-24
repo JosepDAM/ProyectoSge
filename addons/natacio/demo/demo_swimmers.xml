@@ -1,0 +1,21 @@
+<odoo>
+  <data noupdate="1">
+    <record id="demo_category_junior" model="natacio.category">
+      <field name="name">Junior</field>
+      <field name="age_min">10</field>
+      <field name="age_max">14</field>
+    </record>
+
+    <record id="demo_club_uno" model="natacio.club">
+      <field name="name">Club Demo A</field>
+      <field name="town">Poble Demo</field>
+    </record>
+
+    <record id="demo_swimmer_1" model="natacio.swimmer">
+      <field name="name">Nadador Demo</field>
+      <field name="birth_year">2010</field>
+      <field name="club_id" ref="demo_club_uno"/>
+      <field name="category_id" ref="demo_category_junior"/>
+    </record>
+  </data>
+</odoo>

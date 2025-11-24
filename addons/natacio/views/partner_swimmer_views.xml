@@ -1,0 +1,49 @@
+<odoo>
+  <data>
+    <record id="view_natacio_swimmer_tree" model="ir.ui.view">
+      <field name="name">natacio.swimmer.tree</field>
+      <field name="model">natacio.swimmer</field>
+      <field name="arch" type="xml">
+        <tree>
+          <field name="name"/>
+          <field name="birth_year"/>
+          <field name="age"/>
+          <field name="category_id"/>
+          <field name="club_id"/>
+        </tree>
+      </field>
+    </record>
+
+    <record id="view_natacio_swimmer_form" model="ir.ui.view">
+      <field name="name">natacio.swimmer.form</field>
+      <field name="model">natacio.swimmer</field>
+      <field name="arch" type="xml">
+        <form>
+          <sheet>
+            <group>
+              <field name="name"/>
+              <field name="birth_year"/>
+              <field name="age" readonly="1"/>
+              <field name="category_id"/>
+              <field name="club_id"/>
+              <field name="styles_ids" widget="many2many_tags"/>
+              <field name="best_times_ids"/>
+              <field name="results_ids"/>
+              <field name="last_payment_date"/>
+              <field name="membership_valid_until" readonly="1"/>
+              <field name="membership_progress" readonly="1"/>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="action_natacio_swimmer" model="ir.actions.act_window">
+      <field name="name">Nadadors</field>
+      <field name="res_model">natacio.swimmer</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_natacio_swimmer" parent="menu_natacio_swimmers_root" action="action_natacio_swimmer"/>
+  </data>
+</odoo>

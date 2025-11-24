@@ -2,33 +2,51 @@
 {
     'name': "natacio",
 
-    'summary': "Short (1 phrase/line) summary of the module's purpose",
+    'summary': "Gestió de clubs, nadadors i campionats de natació",
 
     'description': """
-Long description of module's purpose
+Natació - mòdul per gestionar federats, clubs, campionats, sessions, proves i resultats.
     """,
 
     'author': "My Company",
     'website': "https://www.yourcompany.com",
 
-    # Categories can be used to filter modules in modules listing
-    # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
-    # for the full list
     'category': 'Uncategorized',
     'version': '0.1',
 
-    # any module necessary for this one to work correctly
-    'depends': ['base'],
+    'depends': [
+        'base',
+        'contacts',
+        'sale',
+        'web',
+        'website',
+    ],
 
-    # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        'security/natacio_security.xml',
+        'security/ir.model.access.csv',
+
+        'views/menu.xml',
+        'views/category_views.xml',
+        'views/club_views.xml',
+        'views/style_views.xml',
+        'views/partner_swimmer_views.xml',
+        'views/championship_views.xml',
+        'views/session_views.xml',
+        'views/event_views.xml',
         'views/views.xml',
         'views/templates.xml',
     ],
-    # only loaded in demonstration mode
+
     'demo': [
-        'demo/demo.xml',
+        'demo/demo_swimmers.xml',
     ],
+
+    'installable': True,
+    'application': True,
 }
+
+
+
+
 

@@ -1,60 +1,190 @@
 <odoo>
   <data>
-    <!-- explicit list view definition -->
-<!--
-    <record model="ir.ui.view" id="natacio.list">
-      <field name="name">natacio list</field>
-      <field name="model">natacio.natacio</field>
+
+    <menuitem id="menu_natacio_root" name="Natació" sequence="10"/>
+
+    <menuitem id="menu_natacio_config" name="Configuració" parent="menu_natacio_root" sequence="1"/>
+    <menuitem id="menu_natacio_clubs" name="Clubs" parent="menu_natacio_root" sequence="2"/>
+    <menuitem id="menu_natacio_swimmers" name="Nadadors" parent="menu_natacio_root" sequence="3"/>
+    <menuitem id="menu_natacio_championship" name="Campionats" parent="menu_natacio_root" sequence="4"/>
+
+    <record id="view_natacio_category_tree" model="ir.ui.view">
+      <field name="name">natacio.category.tree</field>
+      <field name="model">natacio.category</field>
       <field name="arch" type="xml">
-        <list>
+        <tree>
           <field name="name"/>
-          <field name="value"/>
-          <field name="value2"/>
-        </list>
+          <field name="age_min"/>
+          <field name="age_max"/>
+        </tree>
       </field>
     </record>
--->
 
-    <!-- actions opening views on models -->
-<!--
-    <record model="ir.actions.act_window" id="natacio.action_window">
-      <field name="name">natacio window</field>
-      <field name="res_model">natacio.natacio</field>
-      <field name="view_mode">list,form</field>
-    </record>
--->
-
-    <!-- server action to the one above -->
-<!--
-    <record model="ir.actions.server" id="natacio.action_server">
-      <field name="name">natacio server</field>
-      <field name="model_id" ref="model_natacio_natacio"/>
-      <field name="state">code</field>
-      <field name="code">
-        action = {
-          "type": "ir.actions.act_window",
-          "view_mode": "list,form",
-          "res_model": model._name,
-        }
+    <record id="view_natacio_category_form" model="ir.ui.view">
+      <field name="name">natacio.category.form</field>
+      <field name="model">natacio.category</field>
+      <field name="arch" type="xml">
+        <form>
+          <sheet>
+            <group>
+              <field name="name"/>
+              <field name="age_min"/>
+              <field name="age_max"/>
+            </group>
+          </sheet>
+        </form>
       </field>
     </record>
--->
 
-    <!-- Top menu item -->
-<!--
-    <menuitem name="natacio" id="natacio.menu_root"/>
--->
-    <!-- menu categories -->
-<!--
-    <menuitem name="Menu 1" id="natacio.menu_1" parent="natacio.menu_root"/>
-    <menuitem name="Menu 2" id="natacio.menu_2" parent="natacio.menu_root"/>
--->
-    <!-- actions -->
-<!--
-    <menuitem name="List" id="natacio.menu_1_list" parent="natacio.menu_1"
-              action="natacio.action_window"/>
-    <menuitem name="Server to list" id="natacio" parent="natacio.menu_2"
-              action="natacio.action_server"/>
--->
+    <record id="action_natacio_category" model="ir.actions.act_window">
+      <field name="name">Categories</field>
+      <field name="res_model">natacio.category</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_natacio_category" name="Categories" parent="menu_natacio_config" action="action_natacio_category"/>
+
+    <record id="view_natacio_club_tree" model="ir.ui.view">
+      <field name="name">natacio.club.tree</field>
+      <field name="model">natacio.club</field>
+      <field name="arch" type="xml">
+        <tree>
+          <field name="name"/>
+          <field name="town"/>
+          <field name="members_count"/>
+          <field name="ranking_points"/>
+        </tree>
+      </field>
+    </record>
+
+    <record id="view_natacio_club_form" model="ir.ui.view">
+      <field name="name">natacio.club.form</field>
+      <field name="model">natacio.club</field>
+      <field name="arch" type="xml">
+        <form>
+          <sheet>
+            <group>
+              <field name="name"/>
+              <field name="town"/>
+              <field name="logo"/>
+              <field name="members_count" readonly="1"/>
+              <field name="ranking_points" readonly="1"/>
+              <field name="swimmer_ids"/>
+              <field name="championship_ids" widget="many2many_tags"/>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="action_natacio_club" model="ir.actions.act_window">
+      <field name="name">Clubs</field>
+      <field name="res_model">natacio.club</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_natacio_club" parent="menu_natacio_clubs" action="action_natacio_club"/>
+
+    <record id="view_natacio_swimmer_tree" model="ir.ui.view">
+      <field name="name">natacio.swimmer.tree</field>
+      <field name="model">natacio.swimmer</field>
+      <field name="arch" type="xml">
+        <tree>
+          <field name="name"/>
+          <field name="birth_year"/>
+          <field name="age"/>
+          <field name="category_id"/>
+          <field name="club_id"/>
+        </tree>
+      </field>
+    </record>
+
+    <record id="view_natacio_swimmer_form" model="ir.ui.view">
+      <field name="name">natacio.swimmer.form</field>
+      <field name="model">natacio.swimmer</field>
+      <field name="arch" type="xml">
+        <form>
+          <sheet>
+            <group>
+              <field name="name"/>
+              <field name="birth_year"/>
+              <field name="age" readonly="1"/>
+              <field name="category_id"/>
+              <field name="club_id"/>
+              <field name="styles_ids" widget="many2many_tags"/>
+              <field name="best_times_ids"/>
+              <field name="results_ids"/>
+              <field name="last_payment_date"/>
+              <field name="membership_valid_until" readonly="1"/>
+              <field name="membership_progress" readonly="1"/>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="action_natacio_swimmer" model="ir.actions.act_window">
+      <field name="name">Nadadors</field>
+      <field name="res_model">natacio.swimmer</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_natacio_swimmer" parent="menu_natacio_swimmers" action="action_natacio_swimmer"/>
+
+    <record id="view_natacio_championship_tree" model="ir.ui.view">
+      <field name="name">natacio.championship.tree</field>
+      <field name="model">natacio.championship</field>
+      <field name="arch" type="xml">
+        <tree>
+          <field name="name"/>
+          <field name="date_start"/>
+          <field name="date_end"/>
+        </tree>
+      </field>
+    </record>
+
+    <record id="view_natacio_championship_form" model="ir.ui.view">
+      <field name="name">natacio.championship.form</field>
+      <field name="model">natacio.championship</field>
+      <field name="arch" type="xml">
+        <form>
+          <sheet>
+            <group>
+              <field name="name"/>
+              <field name="date_start"/>
+              <field name="date_end"/>
+              <field name="club_ids" widget="many2many_tags"/>
+              <field name="swimmer_ids"/>
+            </group>
+
+            <notebook>
+              <page string="Sessions">
+                <field name="session_ids"/>
+              </page>
+
+              <page string="Ranking">
+                <field name="ranking_cache"/>
+              </page>
+            </notebook>
+
+            <footer>
+              <button name="action_populate_demo" type="object" string="Generar Demo" class="btn-primary"/>
+              <button name="action_generate_series" type="object" string="Generar Sèries"/>
+              <button name="action_calculate_results" type="object" string="Calcular Resultats"/>
+            </footer>
+
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="action_natacio_championship" model="ir.actions.act_window">
+      <field name="name">Campionats</field>
+      <field name="res_model">natacio.championship</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_natacio_championship" parent="menu_natacio_championship" action="action_natacio_championship"/>
+
   </data>
 </odoo>

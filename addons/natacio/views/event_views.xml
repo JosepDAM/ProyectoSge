@@ -1,0 +1,43 @@
+<odoo>
+  <data>
+    <record id="view_natacio_event_tree" model="ir.ui.view">
+      <field name="name">natacio.event.tree</field>
+      <field name="model">natacio.event</field>
+      <field name="arch" type="xml">
+        <tree>
+          <field name="name"/>
+          <field name="championship_id"/>
+          <field name="category_id"/>
+          <field name="style_id"/>
+        </tree>
+      </field>
+    </record>
+
+    <record id="view_natacio_event_form" model="ir.ui.view">
+      <field name="name">natacio.event.form</field>
+      <field name="model">natacio.event</field>
+      <field name="arch" type="xml">
+        <form>
+          <sheet>
+            <group>
+              <field name="name"/>
+              <field name="championship_id"/>
+              <field name="session_id"/>
+              <field name="style_id"/>
+              <field name="category_id"/>
+              <field name="inscribed_ids"/>
+              <field name="series_ids"/>
+              <field name="global_results_ids"/>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="action_natacio_event" model="ir.actions.act_window">
+      <field name="name">Proves</field>
+      <field name="res_model">natacio.event</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+  </data>
+</odoo>
