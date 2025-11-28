@@ -1,14 +1,14 @@
 <odoo>
   <data>
-    <record id="view_natacio_championship_tree" model="ir.ui.view">
-      <field name="name">natacio.championship.tree</field>
+    <record id="view_natacio_championship_list" model="ir.ui.view">
+      <field name="name">natacio.championship.list</field>
       <field name="model">natacio.championship</field>
       <field name="arch" type="xml">
-        <tree>
+        <list>
           <field name="name"/>
           <field name="date_start"/>
           <field name="date_end"/>
-        </tree>
+        </list>
       </field>
     </record>
 
@@ -25,6 +25,7 @@
               <field name="club_ids" widget="many2many_tags"/>
               <field name="swimmer_ids"/>
             </group>
+
             <notebook>
               <page string="Sessions">
                 <field name="session_ids"/>
@@ -33,11 +34,20 @@
                 <field name="ranking_cache"/>
               </page>
             </notebook>
+
             <footer>
-              <button name="action_populate_demo" type="object" string="Generar Demo" class="btn-primary"/>
-              <button name="action_generate_series" type="object" string="Generar Sèries"/>
-              <button name="action_calculate_results" type="object" string="Calcular Resultats"/>
+              <button name="action_populate_demo"
+                      type="object"
+                      string="Generar Demo"
+                      class="btn-primary"/>
+              <button name="action_generate_series"
+                      type="object"
+                      string="Generar Sèries"/>
+              <button name="action_calculate_results"
+                      type="object"
+                      string="Calcular Resultats"/>
             </footer>
+
           </sheet>
         </form>
       </field>
@@ -46,9 +56,11 @@
     <record id="action_natacio_championship" model="ir.actions.act_window">
       <field name="name">Campionats</field>
       <field name="res_model">natacio.championship</field>
-      <field name="view_mode">tree,form</field>
+      <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_natacio_championship" parent="menu_natacio_championship_root" action="action_natacio_championship"/>
+    <menuitem id="menu_natacio_championship"
+              parent="menu_natacio_championship_root"
+              action="action_natacio_championship"/>
   </data>
 </odoo>

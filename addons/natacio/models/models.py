@@ -10,24 +10,24 @@ import math
 # ------------------------------------------------------------------
 class NatacioCategory(models.Model):
     _name = 'natacio.category'
-    _description = 'Categoria (rangs d\'edat)'
+    _description = "Categoria (rangs d'edat)"
 
     name = fields.Char(string='Nom', required=True)
     age_min = fields.Integer(string='Edat mínima', required=True)
     age_max = fields.Integer(string='Edat màxima', required=True)
 
     _sql_constraints = [
-        ('age_min_lt_max', 'CHECK (age_min <= age_max)', 'L\'edat mínima ha de ser menor o igual que l\'edat màxima.')
+        ('age_min_lt_max', 'CHECK (age_min <= age_max)', "L'edat mínima ha de ser menor o igual que l'edat màxima.")
     ]
 
     @api.constrains('age_min', 'age_max')
     def _check_no_overlap(self):
-        """Impedir que hi haja categories amb rangs d'edat que es solapen."""
         for rec in self:
             others = self.search([('id', '!=', rec.id)])
             for o in others:
                 if not (rec.age_max < o.age_min or rec.age_min > o.age_max):
                     raise ValidationError(_('Les categories no poden tenir rangs d\'edat solapats: %s i %s') % (rec.name, o.name))
+
 
 # ------------------------------------------------------------------
 # Club
@@ -40,13 +40,12 @@ class NatacioClub(models.Model):
     town = fields.Char(string='Poble')
     logo = fields.Binary(string='Logo')
     members_count = fields.Integer(string='Socis', default=0)
-    swimmer_ids = fields.One2many('natacio.swimmer', 'club_id', string='Nadadors')
+    swimmer_ids = fields.One2many('natacio.swimmer', 'partner_id', string='Nadadors')  # delegació: partner_id al swimmer
     championship_ids = fields.Many2many('natacio.championship', string='Campionats inscrits')
     ranking_points = fields.Float(string='Punts (cache)', compute='_compute_ranking_points', store=True)
 
     @api.depends('swimmer_ids.results_ids.position')
     def _compute_ranking_points(self):
-        """Càlcul molt simple: sumar punts inversament proporcional a la posició."""
         for club in self:
             pts = 0.0
             for sw in club.swimmer_ids:
@@ -55,35 +54,44 @@ class NatacioClub(models.Model):
                         pts += max(0, 10.0 / r.position)
             club.ranking_points = pts
 
+
 # ------------------------------------------------------------------
 # Estil
 # ------------------------------------------------------------------
 class NatacioStyle(models.Model):
     _name = 'natacio.style'
-    _description = 'Estil (crawl, braça, papallona, esquena...)'
+    _description = 'Estil de natació'
 
     name = fields.Char(string='Nom', required=True)
+    # relacion many2many amb swimmers (taula pròpia)
     top_swimmers = fields.Many2many('natacio.swimmer', string='Millors nadadors (cache)')
 
+
 # ------------------------------------------------------------------
-# Nadador - hereta res.partner
+# Nadador - delegació sobre res.partner (ús de _inherits)
 # ------------------------------------------------------------------
 class NatacioSwimmer(models.Model):
     _name = 'natacio.swimmer'
-    _inherit = 'res.partner'   # important: heretar res.partner
-    _description = 'Nadador federat (hereta de partner)'
+    _description = 'Nadador federat (delegació sobre res.partner)'
+    # Deleguem els camps de res.partner: els camps de partner (name, email, phone...)
+    # estaran accessibles des de natacio.swimmer a través del partner_id
+    _inherits = {'res.partner': 'partner_id'}
 
+    partner_id = fields.Many2one('res.partner', string='Partner relacional', required=True, ondelete='cascade', help='Partner delegat: emmagatzema nom, contacte, etc.')
+    # aquest camp diferencia els partners normals dels nadadors (usarem això per filtrar)
     is_swimmer = fields.Boolean(string='És nadador', default=True)
 
+    # Camps específics de natació (s'esmagatzemen a la taula natacio_swimmer)
     birth_year = fields.Integer(string='Any de naixement')
     age = fields.Integer(string='Edat', compute='_compute_age', store=True)
     category_id = fields.Many2one('natacio.category', string='Categoria')
+    # club_id apunta al club; a NatacioClub hem fet swimmer_ids One2many amb partner_id
     club_id = fields.Many2one('natacio.club', string='Club')
     styles_ids = fields.Many2many('natacio.style', string='Estils')
     best_times_ids = fields.One2many('natacio.best.time', 'swimmer_id', string='Millors temps')
     results_ids = fields.One2many('natacio.result', 'swimmer_id', string='Resultats')
 
-    # Camp per quotes
+    # Quota / pagaments
     last_payment_date = fields.Date(string='Últim pagament')
     membership_valid_until = fields.Date(string='Quota vàlida fins', compute='_compute_membership_valid_until', store=True)
     membership_progress = fields.Float(string='Percentatge quota', compute='_compute_membership_progress')
@@ -128,16 +136,11 @@ class NatacioSwimmer(models.Model):
         Botó per registrar pagament presencial:
         - crea una comanda de venda (sale.order) amb el producte de quota si existeix.
         - actualitza last_payment_date a avui.
+        Nota: si no tens el mòdul 'sale' instal·lat, aquesta acció només actualitza la data.
         """
-        # intentem agafar models de forma robusta
-        try:
-            SaleModel = self.env['sale.order']
-        except Exception:
-            SaleModel = None
-        try:
-            ProductModel = self.env['product.product']
-        except Exception:
-            ProductModel = None
+        # agafar models de forma segura
+        SaleModel = self.env['sale.order'] if 'sale.order' in self.env else None
+        ProductModel = self.env['product.product'] if 'product.product' in self.env else None
 
         today = fields.Date.context_today(self)
         for rec in self:
@@ -147,11 +150,10 @@ class NatacioSwimmer(models.Model):
             if not product:
                 raise ValidationError(_('No existeix un producte per a la quota. Configura membership_product_id.'))
             if not SaleModel:
-                # si no tens sale, actualitzem almenys la data
                 rec.last_payment_date = today
                 continue
             so = SaleModel.create({
-                'partner_id': rec.id,
+                'partner_id': rec.partner_id.id,
                 'order_line': [(0, 0, {
                     'product_id': product.id,
                     'product_uom_qty': 1,
@@ -164,6 +166,7 @@ class NatacioSwimmer(models.Model):
                 pass
             rec.last_payment_date = today
 
+
 # ------------------------------------------------------------------
 # Millor temps (cache)
 # ------------------------------------------------------------------
@@ -175,6 +178,7 @@ class NatacioBestTime(models.Model):
     style_id = fields.Many2one('natacio.style', string='Estil', required=True)
     time_seconds = fields.Float(string='Temps (s)')
     championship_id = fields.Many2one('natacio.championship', string='Campionat')
+
 
 # ------------------------------------------------------------------
 # Campionat
@@ -205,6 +209,7 @@ class NatacioChampionship(models.Model):
             self.club_ids = [(6, 0, clubs_rec.ids)]
         swimmers_added = []
         for c in clubs_rec:
+            # busquem swimmers relacionats a cada club (els swimmers delegats tenen partner_id que apunta a res.partner)
             sws = Swimmer.search([('club_id', '=', c.id)], limit=swimmers_per_club)
             swimmers_added += sws.ids
         if swimmers_added:
@@ -262,13 +267,14 @@ class NatacioChampionship(models.Model):
             key = (r.event_id.category_id.id if r.event_id.category_id else 0,
                    r.event_id.style_id.id if r.event_id.style_id else 0)
             ranking.setdefault(key, []).append({
-                'swimmer': r.swimmer_id.name,
+                'swimmer': r.swimmer_id.partner_id.name if r.swimmer_id and r.swimmer_id.partner_id else (r.swimmer_id.name if r.swimmer_id else ''),
                 'time': r.time_seconds,
-                'club': r.swimmer_id.club_id.name if r.swimmer_id.club_id else False,
+                'club': r.swimmer_id.club_id.name if r.swimmer_id and r.swimmer_id.club_id else False,
             })
         for k in ranking:
             ranking[k] = sorted(ranking[k], key=lambda x: x['time'])
         self.ranking_cache = str(ranking)
+
 
 # ------------------------------------------------------------------
 # Sessió
@@ -318,6 +324,7 @@ class NatacioSession(models.Model):
                 if sd < oed and osd < ed:
                     raise ValidationError(_('La sessió solapa amb %s') % o.name)
 
+
 # ------------------------------------------------------------------
 # Prova (Event)
 # ------------------------------------------------------------------
@@ -357,12 +364,13 @@ class NatacioEvent(models.Model):
         for s in series_list:
             s.generate_series_results()
 
+
 # ------------------------------------------------------------------
 # Sèries
 # ------------------------------------------------------------------
 class NatacioSeries(models.Model):
     _name = 'natacio.series'
-    _description = 'Sèrie d\'una prova'
+    _description = "Sèries d'una prova"
 
     name = fields.Char(string='Nom', required=True)
     event_id = fields.Many2one('natacio.event', string='Prova', ondelete='cascade')
@@ -395,6 +403,7 @@ class NatacioSeries(models.Model):
         sorted_r = sorted(results_created, key=lambda r: r.time_seconds)
         for idx, r in enumerate(sorted_r, start=1):
             r.position = idx
+
 
 # ------------------------------------------------------------------
 # Resultat

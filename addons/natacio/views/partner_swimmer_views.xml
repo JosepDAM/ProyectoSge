@@ -1,16 +1,16 @@
 <odoo>
   <data>
-    <record id="view_natacio_swimmer_tree" model="ir.ui.view">
-      <field name="name">natacio.swimmer.tree</field>
+    <record id="view_natacio_swimmer_list" model="ir.ui.view">
+      <field name="name">natacio.swimmer.list</field>
       <field name="model">natacio.swimmer</field>
       <field name="arch" type="xml">
-        <tree>
+        <list>
           <field name="name"/>
           <field name="birth_year"/>
           <field name="age"/>
           <field name="category_id"/>
           <field name="club_id"/>
-        </tree>
+        </list>
       </field>
     </record>
 
@@ -41,7 +41,7 @@
     <record id="action_natacio_swimmer" model="ir.actions.act_window">
       <field name="name">Nadadors</field>
       <field name="res_model">natacio.swimmer</field>
-      <field name="view_mode">tree,form</field>
+      <field name="view_mode">list,form</field>
     </record>
 
     <menuitem id="menu_natacio_swimmer" parent="menu_natacio_swimmers_root" action="action_natacio_swimmer"/>

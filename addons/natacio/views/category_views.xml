@@ -1,14 +1,14 @@
 <odoo>
   <data>
-    <record id="view_natacio_category_tree" model="ir.ui.view">
-      <field name="name">natacio.category.tree</field>
+    <record id="view_natacio_category_list" model="ir.ui.view">
+      <field name="name">natacio.category.list</field>
       <field name="model">natacio.category</field>
       <field name="arch" type="xml">
-        <tree>
+        <list>
           <field name="name"/>
           <field name="age_min"/>
           <field name="age_max"/>
-        </tree>
+        </list>
       </field>
     </record>
 
@@ -31,9 +31,12 @@
     <record id="action_natacio_category" model="ir.actions.act_window">
       <field name="name">Categories</field>
       <field name="res_model">natacio.category</field>
-      <field name="view_mode">tree,form</field>
+      <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_natacio_category" name="Categories" parent="menu_natacio_config" action="action_natacio_category"/>
+    <menuitem id="menu_natacio_category"
+              name="Categories"
+              parent="menu_natacio_config"
+              action="action_natacio_category"/>
   </data>
 </odoo>

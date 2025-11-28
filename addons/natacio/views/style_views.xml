@@ -1,36 +1,45 @@
 <odoo>
-  <data>
-    <record id="view_natacio_style_tree" model="ir.ui.view">
-      <field name="name">natacio.style.tree</field>
-      <field name="model">natacio.style</field>
-      <field name="arch" type="xml">
-        <tree>
-          <field name="name"/>
-        </tree>
-      </field>
-    </record>
+    <data>
 
-    <record id="view_natacio_style_form" model="ir.ui.view">
-      <field name="name">natacio.style.form</field>
-      <field name="model">natacio.style</field>
-      <field name="arch" type="xml">
-        <form>
-          <sheet>
-            <group>
-              <field name="name"/>
-              <field name="top_swimmers"/>
-            </group>
-          </sheet>
-        </form>
-      </field>
-    </record>
+        <!-- list VIEW -->
+        <record id="view_natacio_style_list" model="ir.ui.view">
+            <field name="name">natacio.style.list</field>
+            <field name="model">natacio.style</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                </list>
+            </field>
+        </record>
 
-    <record id="action_natacio_style" model="ir.actions.act_window">
-      <field name="name">Estils</field>
-      <field name="res_model">natacio.style</field>
-      <field name="view_mode">tree,form</field>
-    </record>
+        <!-- FORM VIEW -->
+        <record id="view_natacio_style_form" model="ir.ui.view">
+            <field name="name">natacio.style.form</field>
+            <field name="model">natacio.style</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <!-- Si top_swimmers és un One2many o Many2many OK. 
+                                 Si és un camp computat que no existeix → causava error. -->
+                            <field name="top_swimmers"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
 
-    <menuitem id="menu_natacio_style" parent="menu_natacio_config" action="action_natacio_style" />
-  </data>
+        <!-- ACTION -->
+        <record id="action_natacio_style" model="ir.actions.act_window">
+            <field name="name">Estils</field>
+            <field name="res_model">natacio.style</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- MENU -->
+        <menuitem id="menu_natacio_style"
+                  parent="menu_natacio_config"
+                  action="action_natacio_style"/>
+    </data>
 </odoo>

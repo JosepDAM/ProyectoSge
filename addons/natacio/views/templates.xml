@@ -1,31 +1,42 @@
 <odoo>
   <data>
-    <template id="natacio_listing">
-      <t t-name="natacio.listing">
-        <h1>Natació - Llista d'objectes</h1>
-        <ul>
-          <t t-foreach="objects" t-as="object">
-            <li>
-              <a t-attf-href="/natacio/object/#{ object.id }">
-                <t t-esc="object.display_name"/>
-              </a>
-            </li>
-          </t>
-        </ul>
+
+    <!-- TEMPLATE LISTING -->
+    <template id="natacio_listing" name="natacio.listing">
+      <t t-call="web.layout">
+        <div class="oe_structure">
+          <h1>Natació - Llista d'objectes</h1>
+
+          <ul>
+            <t t-foreach="objects" t-as="object">
+              <li>
+                <a t-att-href="'/natacio/object/%s' % object.id">
+                  <t t-esc="object.display_name"/>
+                </a>
+              </li>
+            </t>
+          </ul>
+
+        </div>
       </t>
     </template>
 
-    <template id="natacio_object">
-      <t t-name="natacio.object">
-        <h1><t t-esc="object.display_name"/></h1>
-        <dl>
-          <t t-foreach="object._fields" t-as="f">
-            <dt><t t-esc="f"/></dt>
-            <dd><t t-esc="object[f]"/></dd>
-          </t>
-        </dl>
+    <!-- TEMPLATE OBJECT DETAIL -->
+    <template id="natacio_object" name="natacio.object">
+      <t t-call="web.layout">
+        <div class="oe_structure">
+          <h1><t t-esc="object.display_name"/></h1>
+
+          <dl>
+            <t t-foreach="object._fields" t-as="f">
+              <dt><t t-esc="f"/></dt>
+              <dd><t t-esc="object[f]"/></dd>
+            </t>
+          </dl>
+        </div>
       </t>
     </template>
+
   </data>
 </odoo>
 
